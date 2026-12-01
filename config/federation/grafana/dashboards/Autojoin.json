@@ -255,7 +255,7 @@
             "uid": "${datasourceAutojoin}"
           },
           "editorMode": "code",
-          "expr": "sum by(site) (label_replace(rate(controller_access_txcontroller_requests_total{request=\"rejected\", machine=~\".*${metro:regex}.*\"}[15m]), \"site\", \"$1\", \"machine\", \"ndt-([a-z]{3}[^-]+)-.*\")) / \n  sum by(site) (label_replace(rate(controller_access_txcontroller_requests_total{machine=~\".*${metro:regex}.*\"}[15m]), \"site\", \"$1\", \"machine\", \"ndt-([a-z]{3}[^-]+)-.*\"))",
+          "expr": "sum by(site) (label_replace(rate(controller_access_txcontroller_requests_total{request=\"rejected\", machine=~\".*${metro:regex}.*\"}[15m]), \"site\", \"$1\", \"machine\", \"ndt-([a-z]{3}[^-]+)-.*\")) / \n  (\n    sum by(site) (label_replace(rate(controller_access_txcontroller_requests_total{request=\"rejected\", machine=~\".*${metro:regex}.*\"}[15m]), \"site\", \"$1\", \"machine\", \"ndt-([a-z]{3}[^-]+)-.*\")) + \n    sum by(site) (label_replace(rate(ndt7_client_test_results_total{direction=\"download\", machine=~\".*${metro:regex}.*\"}[15m]), \"site\", \"$1\", \"machine\", \"ndt-([a-z]{3}[^-]+)-.*\"))\n  )",
           "hide": false,
           "interval": "",
           "legendFormat": "{{site}}",
