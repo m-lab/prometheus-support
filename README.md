@@ -136,7 +136,7 @@ these changes, run the following script (located in this directory):
 ./bootstrap-prometheus-federation.sh <cluster project> <cluster zone or region>
 ```
 
-[rbac]: https://kubernetes.io/docs/admin/authorization/rbac/
+[rbac]: https://kubernetes.io/docs/reference/access-authn-authz/rbac/
 
 # Using Kubernetes config files
 
@@ -217,7 +217,7 @@ Note: Configmaps only support text data. Secrets may be an alternative for
 binary data. <https://github.com/kubernetes/kubernetes/issues/32432>
 
 [dockerhub]: https://hub.docker.com/r/prom/prometheus/
-[configmaps]: https://kubernetes.io/docs/user-guide/configmap/
+[configmaps]: https://kubernetes.io/docs/concepts/configuration/configmap/
 
 ### Verify that a ConfigMap is Mounted
 
