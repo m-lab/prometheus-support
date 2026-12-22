@@ -69,6 +69,51 @@ groups:
       description: https://github.com/m-lab/ops-tracker/wiki/Alerts-&-Troubleshooting#autojoincluster_toofewbigqueryrows
       dashboard: https://grafana.mlab-oti.measurementlab.net/d/abcdef37wdji8d/autojoin?orgId=1
 
+  # Fires when a v3 autoloader load job has failed in the last 6 hours. In v3 a
+  # single job loads all orgs for a date, so one bad file keeps every org's data
+  # for that date out of BigQuery. The daily cron job runs every 3 hours, so the
+  # alert keeps firing while the load keeps failing, and clears 6 hours after
+  # the last failure.
+  #
+  # The counter's series do not exist until the first error, which increase()
+  # does not see. The second half of the query matches series that did not exist
+  # 6 hours ago. It ignores the "ready" label because a change in pod readiness
+  # also creates a new series.
+  - alert: AutojoinCluster_AutoloaderV3LoadErrors
+    expr: |
+      sum by (experiment, datatype, org, reason) (
+        increase(autoloader_load_errors_total{version="v3"}[6h]) > 0
+          or
+        (autoloader_load_errors_total{version="v3"}
+          unless ignoring(ready) autoloader_load_errors_total{version="v3"} offset 6h)
+      )
+    for: 5m
+    labels:
+      repo: ops-tracker
+      severity: ticket
+      cluster: autojoin
+    annotations:
+      summary: A v3 autoloader job failed, so no org has new data in BigQuery for the affected date
+      description: https://github.com/m-lab/ops-tracker/wiki/Alerts-&-Troubleshooting#autojoincluster_autoloaderv3loaderrors
+      dashboard: https://grafana.mlab-oti.measurementlab.net/d/abcdef37wdji8d/autojoin?orgId=1
+
+  # Fires when no v3 autoloader request has succeeded in the last 6 hours (the
+  # daily cron job runs every 3 hours). This covers the failures that
+  # autoloader_load_errors_total does not count: errors before the load job
+  # starts, crashes, hung requests, and cron jobs that do not run.
+  - alert: AutojoinCluster_AutoloaderV3NoSuccessfulLoads
+    expr: |
+      (sum(increase(autoloader_load_requests_total{version="v3", code="200"}[6h])) or vector(0)) == 0
+    for: 1h
+    labels:
+      repo: ops-tracker
+      severity: ticket
+      cluster: autojoin
+    annotations:
+      summary: No v3 autoloader request has succeeded in the last 6 hours
+      description: https://github.com/m-lab/ops-tracker/wiki/Alerts-&-Troubleshooting#autojoincluster_autoloaderv3nosuccessfulloads
+      dashboard: https://grafana.mlab-oti.measurementlab.net/d/abcdef37wdji8d/autojoin?orgId=1
+
   # Fires when Autojoin data volume pushed to GCS is much lower than on
   # previous days.
   - alert: PlatformCluster_JostlerDailyDataVolumeTooLow
