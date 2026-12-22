@@ -13,6 +13,13 @@ if [[ $PROJECT == "mlab-oti" ]]; then
   AUTOJOIN_PROJECT="mlab-autojoin"
 fi
 
+# Alertmanager only runs in the prometheus-federation cluster, which does not
+# exist in mlab-autojoin. Production Autojoin uses the one in mlab-oti.
+ALERTMANAGER_PROJECT=$PROJECT
+if [[ $PROJECT == "mlab-autojoin" ]]; then
+  ALERTMANAGER_PROJECT="mlab-oti"
+fi
+
 K8S_INGRESS_NGINX_VERSION="4.2.1"
 
 export GRAFANA_DOMAIN=grafana.${PROJECT}.measurementlab.net
